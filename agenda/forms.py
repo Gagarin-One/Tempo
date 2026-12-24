@@ -1,8 +1,8 @@
-import phonenumbers
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
+from .phones import normalize_phone
 from .slots import DURATION
 
 DAYS = [
@@ -19,12 +19,14 @@ DAYS = [
 class PhoneForm(forms.Form):
     phone = forms.CharField(
         label="Телефон",
+        help_text="Можно без +7 — просто 10 цифр",
         max_length=30,
         widget=forms.TextInput(
             attrs={
                 "type": "tel",
                 "autocomplete": "tel",
-                "placeholder": "+7 900 000-00-00",
+                "placeholder": "+7 (___) ___-__-__",
+                "inputmode": "tel",
             }
         ),
     )
@@ -48,15 +50,7 @@ class PhoneForm(forms.Form):
             self.fields["code"].widget.attrs.pop("placeholder", None)
 
     def clean_phone(self):
-        try:
-            number = phonenumbers.parse(self.cleaned_data["phone"], "RU")
-            if phonenumbers.is_possible_number(number) and not number.extension:
-                return phonenumbers.format_number(
-                    number, phonenumbers.PhoneNumberFormat.E164
-                )
-        except phonenumbers.NumberParseException:
-            pass
-        raise ValidationError("Проверьте номер телефона.")
+        return normalize_phone(self.cleaned_data["phone"])
 
     def clean_code(self):
         if not settings.DEMO_OTP:

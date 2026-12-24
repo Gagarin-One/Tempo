@@ -8,7 +8,7 @@ test("Администраторы, запись с телефона, повто
   page,
 }, info) => {
   test.setTimeout(80000);
-  const phone = "+790" + String(Date.now()).slice(-8);
+  const phone = "+7900" + String(Date.now()).slice(-7);
   async function check(p, name) {
     await p.evaluate(() => document.fonts.ready);
     expect(
@@ -97,7 +97,9 @@ test("Администраторы, запись с телефона, повто
     );
     await p.locator(".slots span").first().click();
     if (!i) {
-      await expect(p.locator("[name=phone]")).toHaveValue(num);
+      expect(
+        (await p.locator("[name=phone]").inputValue()).replace(/[^+0-9]/g, ""),
+      ).toEqual(num);
       await check(p, "mobile");
       await page.goto(url);
       await checkDateDrag(page);

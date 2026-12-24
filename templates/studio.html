@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/share.js' %}"></script>{% endblock %}
-{% block title %}Мой календарь{% endblock %}
+{% block title %}Записи ко мне{% endblock %}
 {% block main %}
-  <div class="eyebrow"><i></i> Мой календарь</div>
+  <div class="eyebrow"><i></i> Записи ко мне</div>
   <h1>{{ cal.title }}</h1>
   <div class="grid">
     <section class="panel">
       <div class="between">
-        <h2>Ближайшие записи</h2>
+        <h2>Ближайшие клиенты</h2>
         <strong class="badge">{{ items|length }}</strong>
       </div>
       {% regroup items by start as sessions %}
@@ -28,7 +28,7 @@
           </div>
         </div>
       {% empty %}
-        <div class="empty"><h2>Пока нет записей</h2><p>Отправьте клиентам ссылку на календарь. Здесь появятся их имена и телефоны.</p></div>
+        <div class="empty"><h2>К вам пока никто не записался</h2><p>Отправьте клиентам ссылку на календарь. Здесь появятся их имена и телефоны.</p></div>
       {% endfor %}
   </section>
   <div class="stack">

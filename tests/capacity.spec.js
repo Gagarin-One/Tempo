@@ -7,7 +7,7 @@ test("Адаптивность, ошибки ввода, последнее ме
   browser,
 }, info) => {
   test.setTimeout(180000);
-  const phone = "+791" + String(Date.now()).slice(-7);
+  const phone = "+7912" + String(Date.now()).slice(-6);
   const errors = [];
   function watch(p) {
     p.on("pageerror", (error) => errors.push(error.message));
@@ -18,7 +18,7 @@ test("Адаптивность, ошибки ввода, последнее ме
   watch(page);
   await page.goto("/");
   await checkWidths(page, "home", info);
-  await page.getByText("Мои записи").click();
+  await page.getByText("Мои визиты").click();
   await page.locator("[name=phone]").fill(phone + "0");
   await page.locator("[name=code]").fill("0000");
   await page.locator("button.primary").click();
@@ -75,7 +75,9 @@ test("Адаптивность, ошибки ввода, последнее ме
   await book(b);
   await c.getByText("Записаться →").click();
   await expect(c.getByRole("alert")).toContainText("Последнее место");
-  await expect(c.locator("[name=phone]")).toHaveValue(phone + "3");
+  expect(
+    (await c.locator("[name=phone]").inputValue()).replace(/[^+0-9]/g, ""),
+  ).toEqual(phone + "3");
   const target = 'input[value="' + value + '"]';
   await expect(c.locator(target)).toHaveCount(0);
   await checkWidths(c, "conflict", info);

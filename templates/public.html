@@ -55,5 +55,5 @@
         <button class="primary wide">Записаться →</button>
       </section>
     </form>
-{% else %}<section class="panel empty">На ближайшие 6 недель нет доступного времени. {% if user.is_authenticated %}<a href="{% url 'mine' %}">Мои записи</a>{% endif %}</section>{% endif %}
+{% else %}<section class="panel empty">На ближайшие 6 недель нет доступного времени. {% if user.is_authenticated %}<a href="{% url 'mine' %}">Мои визиты</a>{% endif %}</section>{% endif %}
 {% endblock %}

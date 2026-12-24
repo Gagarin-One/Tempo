@@ -3,7 +3,7 @@
 {% block scripts %}<script type="module" src="{% static 'js/schedule.js' %}"></script>{% endblock %}
 {% block title %}Расписание{% endblock %}
 {% block main %}
-  <div class="eyebrow"><i></i> {% if cal.hours %}Мой календарь{% else %}Шаг 2 из 2{% endif %}</div>
+  <div class="eyebrow"><i></i> {% if cal.hours %}Записи ко мне{% else %}Шаг 2 из 2{% endif %}</div>
   <h1>Расписание</h1>
   <form method="post" class="grid" id="schedule">
     {% csrf_token %}

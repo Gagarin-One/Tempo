@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
 {% block scripts %}<script type="module" src="{% static 'js/cancel.js' %}"></script>{% endblock %}
-{% block title %}Мои записи{% endblock %}
+{% block title %}Мои визиты{% endblock %}
 {% block main %}
   <div class="eyebrow"><i></i> {{ user.get_full_name }}</div>
-  <h1>Мои записи</h1>
+  <h1>Мои визиты</h1>
   <div class="grid">
     <section class="panel">
       <div class="between">
@@ -16,12 +16,12 @@
       <form method="post"
             action="{% url 'cancel' b.key %}"
             data-cancel="{{ b.calendar.title }} · {{ b.start|date:'j E Y, H:i' }}">{% csrf_token %}<button class="link danger">Отменить</button></form></div>
-  {% empty %}<div class="empty"><h2>Вы пока никуда не записаны</h2><p>Откройте ссылку специалиста, чтобы выбрать дату и время.</p></div>{% endfor %}
+  {% empty %}<div class="empty"><h2>У вас нет предстоящих визитов</h2><p>Откройте ссылку специалиста, чтобы выбрать дату и время.</p></div>{% endfor %}
 </section>
 <section class="panel aside">
   <h2>История</h2>
   {% for b in history %}<div class="item"><div class="grow"><a href="{% url 'public' b.calendar.key %}">{{ b.calendar.title }} ↗</a><small>{{ b.start|date:"d.m.Y · H:i" }}</small></div><small>{% if b.cancelled %}Отменена{% else %}Прошла{% endif %}</small></div>
-{% empty %}<p>Здесь появятся прошедшие и отменённые записи.</p>{% endfor %}</section>
+{% empty %}<p>Здесь появятся прошедшие и отменённые визиты.</p>{% endfor %}</section>
 </div>
 <dialog class="panel" aria-labelledby="cancel-title" aria-describedby="cancel-details">
   <h2 id="cancel-title">Отменить запись?</h2>
