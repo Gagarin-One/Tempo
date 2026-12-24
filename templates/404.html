@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block main %}
+  <section class="panel auth">
+    <h1>Страница не найдена</h1>
+    <p>Если вы открывали календарь, проверьте ссылку или попросите специалиста прислать её ещё раз.</p>
+    <a class="primary wide" href="{% url 'home' %}">На главную</a>
+  </section>
+{% endblock %}

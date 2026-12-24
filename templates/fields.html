@@ -1,4 +1,4 @@
-{{ form.non_field_errors }}
+{% if form.errors %}<div class="errors" role="alert">{{ form.non_field_errors|default:"Проверьте выделенные поля" }}</div>{% endif %}
 <div class="fields">
   {% for field in form %}
     <label {% if field.name == 'business' %}class="wide"{% endif %}>{{ field.label }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</label>

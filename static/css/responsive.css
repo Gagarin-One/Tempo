@@ -1,0 +1,182 @@
+@media (max-width: 1000px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .dayrow input[type="time"] {
+    width: 102px;
+  }
+  .aside .fields {
+    grid-template-columns: 1fr;
+  }
+  .dayrow label {
+    gap: 7px;
+  }
+  .hero .actions {
+    gap: 8px;
+  }
+  .hero a {
+    padding: 12px;
+  }
+}
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .aside .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    padding-top: 10px;
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .face {
+    max-width: 370px;
+  }
+  .hero p {
+    margin-bottom: 22px;
+  }
+  .hero h1 {
+    margin: 20px 0;
+  }
+  .float.panel {
+    padding: 12px 20px;
+  }
+  nav {
+    gap: 15px;
+  }
+}
+@media (max-width: 620px) {
+  header {
+    flex-wrap: wrap;
+    padding: 16px 0;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  header:has(form) nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  nav a,
+  .link {
+    font-size: 13px;
+  }
+  .panel {
+    padding: 18px;
+    border-radius: 20px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .item {
+    gap: 9px;
+  }
+  .tile {
+    min-width: 46px;
+    padding: 6px;
+  }
+  .dayrow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dayrow > div {
+    width: 100%;
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .dayrow input[type="time"] {
+    width: 44%;
+    font-size: 16px;
+  }
+  .dayrow label {
+    font-size: 13px;
+  }
+  .switch span {
+    font-size: 13px;
+  }
+  .between {
+    gap: 6px;
+  }
+  .between small {
+    font-size: 11px;
+  }
+  .auth {
+    margin: 0;
+  }
+  .hero h1 {
+    font-size: clamp(45px, 12vw, 66px);
+  }
+  .primary,
+  .secondary {
+    padding: 12px 14px;
+  }
+  .fields,
+  .aside .fields {
+    grid-template-columns: 1fr;
+  }
+  .fields {
+    gap: 14px;
+  }
+  label input + small {
+    font-size: 12px;
+  }
+  .slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  nav a,
+  nav .link,
+  .item .link,
+  .between a,
+  .arrows button {
+    min-height: 44px;
+  }
+  .arrows button {
+    width: 44px;
+  }
+  .session .grow {
+    min-width: 145px;
+  }
+  .dayrow:has(input:disabled) > div {
+    display: none;
+  }
+}
+@media (max-width: 405px) {
+  .hero a {
+    width: 100%;
+  }
+  .switch span {
+    font-size: 12px;
+  }
+  .between {
+    flex-wrap: wrap;
+  }
+  .item {
+    flex-wrap: wrap;
+  }
+  .empty {
+    padding: 30px 0;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+#weekly {
+  font-size: 18px;
+}
+@media (min-width: 861px) and (max-width: 970px) {
+  .dayrow {
+    gap: 4px;
+  }
+  .dayrow input[type="time"] {
+    width: 94px;
+    font-size: 14px;
+  }
+}

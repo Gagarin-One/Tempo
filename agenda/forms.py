@@ -1,8 +1,9 @@
 import phonenumbers
 from django import forms
 from django.conf import settings
-from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+
+from .slots import DURATION
 
 DAYS = [
     "Понедельник",
@@ -40,6 +41,12 @@ class PhoneForm(forms.Form):
         ),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not settings.DEMO_OTP:
+            self.fields["code"].help_text = "Подтверждение телефона пока недоступно."
+            self.fields["code"].widget.attrs.pop("placeholder", None)
+
     def clean_phone(self):
         try:
             number = phonenumbers.parse(self.cleaned_data["phone"], "RU")
@@ -52,13 +59,11 @@ class PhoneForm(forms.Form):
         raise ValidationError("Проверьте номер телефона.")
 
     def clean_code(self):
-        if not settings.DEMO_OTP or self.cleaned_data["code"] != settings.DEMO_OTP:
+        if not settings.DEMO_OTP:
+            raise ValidationError("Подтверждение телефона пока недоступно.")
+        if self.cleaned_data["code"] != settings.DEMO_OTP:
             raise ValidationError("Неверный код подтверждения.")
         return self.cleaned_data["code"]
-
-    def account(self):
-        data = self.cleaned_data
-        return User.objects.filter(username=data["phone"], is_active=True).first()
 
 
 class Identity(PhoneForm):
@@ -74,19 +79,10 @@ class Identity(PhoneForm):
     )
     field_order = ["first_name", "last_name", "phone", "code"]
 
-    def identify(self):
-        d = self.cleaned_data
-        user, _ = User.objects.get_or_create(
-            username=d["phone"],
-            defaults={
-                "first_name": d["first_name"],
-                "last_name": d["last_name"],
-                "password": "!",
-            },
-        )
-        if not user.is_active:
-            raise ValidationError("Доступ закрыт.")
-        return user
+    def contact(self):
+        return {
+            key: self.cleaned_data[key] for key in ("phone", "first_name", "last_name")
+        }
 
 
 class Registration(Identity):
@@ -143,7 +139,7 @@ class Schedule(forms.Form):
                     f"{DAYS[int(i)]} — укажите начало и конец рабочего дня."
                 ) from None
             a, b = [t.hour * 60 + t.minute for t in (begin, end)]
-            if b - a < 60:
+            if b - a < DURATION:
                 raise ValidationError(
                     f"{DAYS[int(i)]} — укажите интервал не короче часа в пределах дня."
                 )

@@ -1,10 +1,17 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
+from .deployment import validate_https
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = False
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+]
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -67,3 +74,32 @@ CSRF_COOKIE_NAME = "tempo_csrf"
 LOGIN_URL = "/login/"
 WEBHOOK_URL = os.environ.get("WEBHOOK_URL", "http://receiver:8080/events")
 DEMO_OTP = os.environ.get("DEMO_OTP")
+
+PROFILE = os.getenv("TEMPO_PROFILE", "local")
+if PROFILE not in {"local", "https"}:
+    raise ImproperlyConfigured("Unknown TEMPO_PROFILE")
+if PROFILE == "https":
+    validate_https(
+        secret=SECRET_KEY,
+        hosts=ALLOWED_HOSTS,
+        password=DATABASES["default"]["PASSWORD"],
+        webhook=WEBHOOK_URL,
+        demo_code=DEMO_OTP,
+    )
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "agenda.webhooks": {
+            "handlers": ["console"],
+            "level": "INFO",
+            "propagate": False,
+        }
+    },
+}

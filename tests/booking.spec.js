@@ -1,5 +1,5 @@
 const { test, expect } = require("@playwright/test");
-const baseURL = process.env.TEMPO_URL || "http://127.0.0.1:8086";
+const { baseURL, person } = require("./support");
 test.use({ channel: "chrome", baseURL });
 test("Администраторы, запись с телефона, повторный вход и отмена", async ({
   browser,
@@ -7,12 +7,6 @@ test("Администраторы, запись с телефона, повто
 }, info) => {
   test.setTimeout(80000);
   const phone = "+790" + String(Date.now()).slice(-8);
-  const person = async (p, num, name) => {
-    await p.locator("[name=first_name]").fill(name);
-    await p.locator("[name=last_name]").fill("Миронова");
-    await p.locator("[name=phone]").fill(num);
-    await p.locator("[name=code]").fill("0000");
-  };
   async function check(p, name) {
     await p.evaluate(() => document.fonts.ready);
     expect(
@@ -44,6 +38,16 @@ test("Администраторы, запись с телефона, повто
     await page.getByText("Получить ссылку").click();
     await expect(page.locator("h1")).toHaveText(title);
     calendars.push(await page.locator("#url").inputValue());
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"], {
+        origin: baseURL,
+      });
+    await page.locator("#copy").click();
+    await expect(page.locator("#copy")).toContainText("Скопировано");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      calendars[i],
+    );
     await check(page, "studio");
     await page.getByText("Выйти").click();
   }
@@ -57,7 +61,33 @@ test("Администраторы, запись с телефона, повто
   const num = phone.slice(0, -1) + "7";
   for (const [i, url] of calendars.entries()) {
     await p.goto(url);
-    if (!i) await person(p, num, "Анна");
+    if (!i) {
+      await person(p, num, "Анна");
+      await p.locator(".slots span").first().click();
+      let release;
+      const wait = new Promise((resolve) => {
+        release = resolve;
+      });
+      await p.route(
+        "**/?day=*",
+        async (route) => {
+          await wait;
+          await route.continue();
+        },
+        { times: 1 },
+      );
+      await p.locator(".dates a").nth(2).click();
+      try {
+        await expect(p.locator("#book button.primary")).toBeDisabled();
+      } finally {
+        release();
+      }
+      await expect(p.locator(".dates a").nth(2)).toHaveAttribute(
+        "aria-current",
+        "date",
+      );
+      await expect(p.locator("#chosen")).toHaveText("Выберите время");
+    }
     await p.locator(".dates a").nth(1).click();
     await expect(p.locator(".dates a").nth(1)).toHaveAttribute(
       "aria-current",
@@ -71,8 +101,15 @@ test("Администраторы, запись с телефона, повто
       await page.locator(".slots span").first().click();
       await check(page, "calendar");
     }
+    const selected = await p.locator("input[name=slot]:checked").inputValue();
     await p.getByText("Записаться →").click();
     await expect(p.locator(".notice")).toContainText("Вы записаны");
+    if (i === 1) {
+      await page.goto(url + "?day=" + selected.slice(0, 10));
+      await expect(page.locator('input[value="' + selected + '"]')).toHaveCount(
+        0,
+      );
+    }
   }
   await p.getByText("Выйти").click();
   await p.goto("/login/");

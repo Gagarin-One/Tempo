@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/share.js' %}"></script>{% endblock %}
 {% block title %}Мой календарь{% endblock %}
 {% block main %}
   <div class="eyebrow"><i></i> Мой календарь</div>
@@ -9,12 +11,25 @@
         <h2>Ближайшие записи</h2>
         <strong class="badge">{{ items|length }}</strong>
       </div>
-      {% for b in items %}{% ifchanged b.start.date %}<h3>{{ b.start|date:"l, j E" }}</h3>{% endifchanged %}
-      <div class="item">
-        <strong>{{ b.start|date:"H:i" }}</strong>
-        <div>{{ b.client.get_full_name }}<small><a href="tel:{{ b.client.username }}">{{ b.client.username }}</a></small></div>
-      </div>
-    {% empty %}<div class="empty"><h2>Пока нет записей</h2><p>Отправьте клиентам ссылку на календарь. Здесь появятся их имена и телефоны.</p></div>{% endfor %}
+      {% regroup items by start as sessions %}
+      {% for session in sessions %}
+        {% ifchanged session.grouper.date %}<h3>{{ session.grouper|date:"l, j E Y" }}</h3>{% endifchanged %}
+        <div class="item session">
+          <strong>{{ session.grouper|date:"H:i" }}</strong>
+          <div class="grow">
+            {% if cal.capacity > 1 %}
+              <small class="occupancy">Занято {{ session.list|length }} из {{ cal.capacity }}</small>
+            {% endif %}
+            {% for b in session.list %}
+              <div class="attendee">{{ b.client.get_full_name }}
+                <small><a href="tel:{{ b.client.username }}">{{ b.client.username }}</a></small>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty"><h2>Пока нет записей</h2><p>Отправьте клиентам ссылку на календарь. Здесь появятся их имена и телефоны.</p></div>
+      {% endfor %}
   </section>
   <div class="stack">
     <section class="panel accent">

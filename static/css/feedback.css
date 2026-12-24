@@ -1,0 +1,89 @@
+.notice,
+.errors {
+  background: #78d6a00e;
+  color: var(--mint);
+  padding: 14px 18px;
+  border: 1px solid #80e3ba38;
+  border-radius: 15px;
+  margin-bottom: 24px;
+}
+.errors,
+.error,
+.errorlist,
+.danger {
+  color: #ffb19b;
+}
+.errors,
+.error {
+  background: #f091770c;
+  border-color: #ffc5ac30;
+}
+.errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.badge {
+  color: var(--gold);
+  border-radius: 40px;
+  padding: 4px 13px;
+  background: #e6b98017;
+}
+.empty {
+  text-align: center;
+  padding: 64px 8%;
+}
+.empty p {
+  max-width: 340px;
+  margin: 12px auto;
+}
+.accent {
+  background: linear-gradient(120deg, #d0985930, #ffffff06);
+}
+#url {
+  margin: 20px 0;
+  color: var(--gold);
+  font-size: 14px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.hours,
+.item {
+  border-top: 1px solid var(--edge);
+  padding: 14px 0;
+}
+.hours {
+  color: var(--mute);
+  font-size: 14px;
+  padding: 9px 0;
+}
+.hours strong {
+  color: var(--text);
+}
+.item > strong {
+  font-size: 19px;
+  color: var(--gold);
+}
+.session {
+  align-items: flex-start;
+}
+.occupancy {
+  color: var(--mint);
+  margin: 4px 0 8px;
+}
+.attendee + .attendee {
+  margin-top: 12px;
+}
+.attendee a,
+nav a,
+.link,
+.between a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+input[aria-invalid="true"] {
+  outline: 1px solid #ffb19b;
+}

@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/schedule.js' %}"></script>{% endblock %}
 {% block title %}Расписание{% endblock %}
 {% block main %}
   <div class="eyebrow"><i></i> {% if cal.hours %}Мой календарь{% else %}Шаг 2 из 2{% endif %}</div>
@@ -32,11 +34,11 @@
     <section class="panel aside">
       <label>Название бизнеса{{ form.business }}</label>
       <h2>Формат записи</h2>
-      <div class="switch">{% for radio in form.mode %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+      <div class="switch" role="radiogroup" aria-label="Формат записи">{% for radio in form.mode %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
       <label id="limit">Участников на один час{{ form.capacity }}</label>
-      <div class="summary"><small>Итого</small><strong id="weekly"></strong></div>
+      <div class="summary"><small>Итого</small><strong id="weekly" aria-live="polite"></strong></div>
       <button class="primary wide">{% if cal.hours %}Сохранить изменения{% else %}Получить ссылку{% endif %} →</button>
-      {% if cal.hours %}<a class="back" href="/studio/">Отменить изменения</a>{% endif %}
+      {% if cal.hours %}<a class="back" href="{% url 'studio' %}">Отменить изменения</a>{% endif %}
     </section>
   </form>
 {% endblock %}

@@ -5,7 +5,7 @@ from django.db import transaction
 from django.urls import reverse
 
 from agenda.models import Calendar
-from agenda.services import configure
+from agenda.services.schedules import configure
 
 
 class Command(BaseCommand):

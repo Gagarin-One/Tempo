@@ -1,16 +1,18 @@
 from django.urls import path
 
-from agenda import views
+from agenda.views import accounts, clients, studio
+
+from .health import health
 
 urlpatterns = [
-    path("", views.home, name="home"),
-    path("health/", views.health),
-    path("register/", views.register, name="register"),
-    path("login/", views.signin, name="login"),
-    path("logout/", views.signout, name="logout"),
-    path("studio/", views.studio, name="studio"),
-    path("schedule/", views.schedule, name="schedule"),
-    path("c/<uuid:key>/", views.public, name="public"),
-    path("mine/", views.mine, name="mine"),
-    path("cancel/<uuid:key>/", views.cancel_view, name="cancel"),
+    path("", accounts.home, name="home"),
+    path("health/", health),
+    path("register/", accounts.register, name="register"),
+    path("login/", accounts.signin, name="login"),
+    path("logout/", accounts.signout, name="logout"),
+    path("studio/", studio.studio, name="studio"),
+    path("schedule/", studio.schedule, name="schedule"),
+    path("c/<uuid:key>/", clients.public, name="public"),
+    path("mine/", clients.mine, name="mine"),
+    path("cancel/<uuid:key>/", clients.cancel_view, name="cancel"),
 ]

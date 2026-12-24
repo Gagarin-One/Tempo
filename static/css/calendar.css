@@ -1,0 +1,73 @@
+.arrows {
+  gap: 6px;
+}
+.arrows button {
+  min-height: 38px;
+  width: 40px;
+  padding: 6px;
+  border-radius: 12px;
+}
+.dates {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  gap: 9px;
+  margin: 18px -4px 24px;
+  padding: 4px 4px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #edd2ab55 transparent;
+}
+.dates a,
+.tile {
+  min-width: 68px;
+  font-size: 12px;
+  color: var(--mute);
+  text-transform: capitalize;
+}
+.dates a,
+.slots span,
+.tile {
+  border: 1px solid var(--edge);
+  background: var(--tint);
+}
+.dates b,
+.tile strong {
+  font-size: 22px;
+}
+.slots {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+.slots span {
+  font-size: 17px;
+  font-weight: 700;
+}
+.slots small {
+  font-size: 12px;
+  color: inherit;
+  font-weight: 500;
+}
+dialog.panel {
+  width: min(420px, 94%);
+  color: inherit;
+  background: #28221f;
+}
+dialog::backdrop {
+  background: #050404b0;
+  backdrop-filter: blur(8px);
+}
+
+#book[aria-busy="true"] .slots,
+#book button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

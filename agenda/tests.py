@@ -9,9 +9,12 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from .management.commands.deliver import deliver
 from .models import Booking, Event
-from .services import Conflict, available, cancel, configure, reserve, starts
+from .queries import available
+from .services.bookings import cancel, reserve
+from .services.schedules import configure
+from .slots import Conflict, starts
+from .webhooks import deliver
 
 
 def setup(test):
@@ -192,3 +195,99 @@ class BookingTests(TestCase):
         self.cal.refresh_from_db()
         self.assertEqual(self.cal.hours, {"0": [480, 780]})
         self.assertEqual(self.cal.capacity, 3)
+
+    def test_group_availability_is_personal_and_reopens(self):
+        cal = configure(self.owner, "Группа", self.hours, 2)
+        b = reserve(cal.key, self.person, self.slot)
+        self.assertNotIn(self.slot, dict(next(available(cal, self.person))[1]))
+        self.assertEqual(dict(next(available(cal, self.people[1]))[1])[self.slot], 1)
+        cancel(self.person, b.key)
+        self.assertEqual(dict(next(available(cal, self.person))[1])[self.slot], 2)
+
+    def test_lost_last_seat_does_not_create_guest_or_event(self):
+        reserve(self.cal.key, self.person, self.slot)
+        data = dict(
+            first_name="Иван",
+            last_name="Котов",
+            phone="+79000000123",
+            code="0000",
+            slot=self.slot.strftime("%Y-%m-%dT%H:%M"),
+        )
+        self.assertContains(
+            self.client.post(self.path, data), "Последнее место уже заняли"
+        )
+        self.assertFalse(User.objects.filter(username=data["phone"]).exists())
+        self.assertEqual(Event.objects.count(), 1)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_guest_payload_and_two_calendars(self):
+        data = dict(
+            first_name="Иван",
+            last_name="Котов",
+            phone="+79000000123",
+            code="0000",
+            slot=self.slot.strftime("%Y-%m-%dT%H:%M"),
+        )
+        self.assertRedirects(self.client.post(self.path, data), "/mine/")
+        payload = Event.objects.get().payload
+        self.assertEqual(
+            payload["client"], {"name": "Иван Котов", "phone": data["phone"]}
+        )
+        self.assertEqual(payload["duration_minutes"], 60)
+        second = configure(self.people[1], "Клуб", self.hours, 3)
+        self.assertRedirects(
+            self.client.post(
+                reverse("public", args=[second.key]),
+                {"slot": (self.slot + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M")},
+            ),
+            "/mine/",
+        )
+        page = self.client.get("/mine/")
+        self.assertContains(page, "Мастерская")
+        self.assertContains(page, "Клуб")
+        self.assertEqual(Event.objects.count(), 2)
+
+    def test_group_capacity_rejected_outside_form(self):
+        for capacity in (0, -1, 1001, True):
+            with self.assertRaises(Conflict):
+                configure(self.owner, "Группа", self.hours, capacity)
+        self.cal.refresh_from_db()
+        self.assertEqual(self.cal.capacity, 1)
+
+    def test_studio_groups_attendees_and_excludes_cancelled(self):
+        cal = configure(self.owner, "Студия", self.hours, 2)
+        reserve(cal.key, self.person, self.slot)
+        second = reserve(cal.key, self.people[1], self.slot)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get("/studio/"), "Занято 2 из 2", count=1)
+        cancel(self.people[1], second.key)
+        page = self.client.get("/studio/")
+        self.assertContains(page, "Занято 1 из 2")
+        self.assertNotContains(page, self.people[1].username)
+
+    def test_empty_calendar_and_missing_link(self):
+        self.assertContains(
+            self.client.get("/c/00000000-0000-0000-0000-000000000000/"),
+            "Страница не найдена",
+            status_code=404,
+        )
+        with self.assertRaises(Conflict):
+            configure(self.owner, "Студия", {}, 1)
+        self.assertContains(self.client.get(self.path), "Выберите дату")
+
+    @override_settings(DEMO_OTP=None)
+    def test_demo_code_denied_when_disabled(self):
+        self.assertNotContains(self.client.get("/login/"), "0000")
+        response = self.client.post(
+            "/login/", {"phone": self.person.username, "code": "0000"}
+        )
+        self.assertContains(response, "Подтверждение телефона пока недоступно.")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_six_weeks_full_then_one_reopens(self):
+        cal = configure(self.owner, "Группа", self.hours, 1)
+        slots = [time for _, times in available(cal) for time, _ in times]
+        bookings = [reserve(cal.key, self.person, time) for time in slots]
+        self.assertContains(self.client.get(self.path), "нет доступного времени")
+        cancel(self.person, bookings[-1].key)
+        self.assertEqual(list(available(cal)), [(slots[-1].date(), [(slots[-1], 1)])])

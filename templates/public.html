@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+{% block scripts %}<script type="module" src="{% static 'js/booking.js' %}"></script>{% endblock %}
 {% block title %}Запись · {{ cal.title }}{% endblock %}
 {% block main %}
   <div class="eyebrow"><i></i> Онлайн-запись</div>
@@ -7,7 +9,7 @@
   {% if user == cal.owner %}<div class="notice">Это ваш календарь. Для проверки от лица клиента откройте ссылку в приватном окне.</div>{% endif %}
   {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
   {% if day %}
-    <form method="post" class="grid" id="book">
+    <form method="post" class="grid" id="book" data-viewer="{{ user.pk|default_if_none:'guest' }}">
       {% csrf_token %}
       <section class="panel">
         <div class="between">
@@ -18,13 +20,13 @@
         </div>
         <div class="dates">
           {% for date, daily_slots in days %}
-            <a href="?day={{ date|date:'Y-m-d' }}" {% if day == date %}aria-current="date"{% endif %}>
+            <a href="?day={{ date|date:'Y-m-d' }}" aria-label="{{ date|date:'l, j E Y' }}" {% if day == date %}aria-current="date"{% endif %}>
               {{ date|date:"D" }}<b>{{ date|date:"j" }}</b>{{ date|date:"M" }}
             </a>
           {% endfor %}
         </div>
-        <h2>{{ day|date:"l, j E" }}</h2>
-        <div class="slots">
+        <h2>{{ day|date:"l, j E Y" }}</h2>
+        <div class="slots" role="radiogroup" aria-label="Свободное время по Москве">
           {% for time, free in slots %}
             {% with value=time|date:"Y-m-d\TH:i" %}
               <label>
@@ -41,10 +43,10 @@
       </section>
       <section class="panel aside">
         <h2>Ваша запись</h2>
-        <div class="summary"><small>{{ day|date:"j E" }} · 60 минут</small><strong id="chosen">Выберите время</strong></div>
+        <div class="summary"><small>{{ day|date:"j E" }} · 60 минут</small><strong id="chosen" aria-live="polite">Выберите время</strong></div>
         {% if form %}{% include "fields.html" %}{% else %}<p>{{ user.get_full_name }}<small>{{ user.username }}</small></p>{% endif %}
         <button class="primary wide">Записаться →</button>
       </section>
     </form>
-{% else %}<section class="panel empty">На ближайшие 6 недель свободных мест нет.</section>{% endif %}
+{% else %}<section class="panel empty">На ближайшие 6 недель нет доступного времени. {% if user.is_authenticated %}<a href="{% url 'mine' %}">Мои записи</a>{% endif %}</section>{% endif %}
 {% endblock %}
