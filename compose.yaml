@@ -1,6 +1,6 @@
 name: tempo
 x-app: &app
-  image: tempo-local
+  image: ${COMPOSE_PROJECT_NAME:-tempo}-local
   build: .
   environment:
     SECRET_KEY: ${SECRET_KEY:-local-demo-only-not-for-real-data}
