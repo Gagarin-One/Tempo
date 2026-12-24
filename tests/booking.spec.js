@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { baseURL, person } = require("./support");
+const { checkDateDrag } = require("./date-drag");
 test.use({ channel: "chrome", baseURL });
 test("Администраторы, запись с телефона, повторный вход и отмена", async ({
   browser,
@@ -98,6 +99,7 @@ test("Администраторы, запись с телефона, повто
       await expect(p.locator("[name=phone]")).toHaveValue(num);
       await check(p, "mobile");
       await page.goto(url);
+      await checkDateDrag(page);
       await page.locator(".slots span").first().click();
       await check(page, "calendar");
     }

@@ -71,3 +71,15 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+@media (any-pointer: fine) {
+  .dates,
+  .dates a {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dates.dragging,
+  .dates.dragging a {
+    cursor: grabbing;
+  }
+}

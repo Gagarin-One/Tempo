@@ -6,6 +6,7 @@ function initBooking(scrollPosition) {
   dates.scrollLeft =
     scrollPosition ??
     current.offsetLeft - dates.clientWidth / 2 + current.offsetWidth / 2;
+  enableDateScrolling(dates);
   document.querySelectorAll(".arrows button").forEach(
     (btn, i) =>
       (btn.onclick = () =>
@@ -82,5 +83,41 @@ function initBooking(scrollPosition) {
     } catch {
       if (!signal.aborted && form.isConnected) location.assign(link.href);
     }
+  });
+}
+
+function enableDateScrolling(dates) {
+  // Native touch scrolling keeps platform momentum and accessibility gestures.
+  let drag;
+  dates.addEventListener("dragstart", (event) => event.preventDefault());
+  dates.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary)
+      return;
+    drag = { id: event.pointerId, x: event.clientX, left: dates.scrollLeft };
+  });
+  dates.addEventListener("pointermove", (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!(event.buttons & 1)) {
+      finish(event);
+      return;
+    }
+    const distance = drag.x - event.clientX;
+    if (!dates.hasPointerCapture(drag.id)) {
+      if (Math.abs(distance) < 5) return;
+      dates.setPointerCapture(drag.id);
+      dates.classList.add("dragging");
+    }
+    dates.scrollLeft = drag.left + distance;
+  });
+  function finish(event) {
+    if (drag?.id !== event.pointerId) return;
+    drag = undefined;
+    dates.classList.remove("dragging");
+  }
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    dates.addEventListener(type, finish);
+  }
+  dates.addEventListener("pointerleave", (event) => {
+    if (!dates.hasPointerCapture(event.pointerId)) finish(event);
   });
 }
