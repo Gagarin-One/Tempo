@@ -35,7 +35,7 @@
   font-size: 22px;
 }
 .slots {
-  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 10px;
   margin: 18px 0;
 }
@@ -81,5 +81,25 @@ dialog::backdrop {
   .dates.dragging,
   .dates.dragging a {
     cursor: grabbing;
+  }
+}
+
+/* Both cards share the taller content height when displayed side by side. */
+@media (min-width: 861px) {
+  #book {
+    align-items: stretch;
+  }
+  #book > .panel {
+    display: flex;
+    flex-direction: column;
+  }
+  #book > .panel > small:last-child {
+    margin-top: auto;
+  }
+  #book > .aside > button.primary {
+    margin-top: auto;
+  }
+  #book > .aside > :has(+ button.primary) {
+    margin-bottom: 24px;
   }
 }

@@ -19,7 +19,7 @@ async function checkWidths(page, name, info) {
       );
       const root =
         document.querySelector("dialog[open]") || document.documentElement;
-      return [
+      const failures = [
         root,
         ...root.querySelectorAll(
           "header,nav,footer,.panel,.item,.dayrow,.actions,.between,.switch,.slots,.fields,button",
@@ -27,6 +27,16 @@ async function checkWidths(page, name, info) {
       ]
         .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 2)
         .map((el) => el.className || el.nodeName);
+      const cards = [...document.querySelectorAll("#book > .panel")];
+      if (
+        cards.length === 2 &&
+        innerWidth > 860 &&
+        cards[0].offsetHeight !== cards[1].offsetHeight
+      )
+        failures.push("booking card heights");
+      if (cards.some((card) => card.scrollHeight > card.clientHeight + 1))
+        failures.push("booking card overflow");
+      return failures;
     });
     expect.soft(issues, name + " at " + width).toEqual([]);
     if (process.env.TEMPO_PREVIEW)
