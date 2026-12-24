@@ -2,12 +2,12 @@ const $ = (s) => document.querySelector(s);
 if ($("#book")) initBooking();
 function initBooking(scrollPosition) {
   const dates = $(".dates");
-  const current = $("[aria-current=date]");
+  const current = dates.querySelector("[aria-current=date]");
   dates.scrollLeft =
     scrollPosition ??
     current.offsetLeft - dates.clientWidth / 2 + current.offsetWidth / 2;
   enableDateScrolling(dates);
-  document.querySelectorAll(".arrows button").forEach(
+  document.querySelectorAll(".arrows button:not([data-calendar])").forEach(
     (btn, i) =>
       (btn.onclick = () =>
         dates.scrollBy({
@@ -78,7 +78,7 @@ function initBooking(scrollPosition) {
       initBooking(scroll);
       if (focus)
         next
-          .querySelector("[aria-current=date]")
+          .querySelector(".dates [aria-current=date]")
           .focus({ preventScroll: true });
     } catch {
       if (!signal.aborted && form.isConnected) location.assign(link.href);

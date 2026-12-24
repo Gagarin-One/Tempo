@@ -1,0 +1,16 @@
+<dialog class="panel month-picker" aria-label="Выбор даты">
+  <div class="between">
+    <h2>Календарь</h2>
+    <button type="button" aria-label="Закрыть календарь" data-close>×</button>
+  </div>
+  <div class="between month-nav">
+    <button type="button" aria-label="Предыдущий месяц" data-step="-1">←</button>
+    <strong aria-live="polite"></strong>
+    <button type="button" aria-label="Следующий месяц" data-step="1">→</button>
+  </div>
+  <div class="month-grid weekdays" aria-hidden="true">
+    <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+  </div>
+  <div class="month-grid" data-days></div>
+  <small>Выделены дни со свободным временем на ближайшие 6 недель.</small>
+</dialog>

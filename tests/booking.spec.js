@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const { baseURL, person } = require("./support");
 const { checkDateDrag } = require("./date-drag");
+const { checkMonthPicker } = require("./month-picker");
 test.use({ channel: "chrome", baseURL });
 test("Администраторы, запись с телефона, повторный вход и отмена", async ({
   browser,
@@ -102,6 +103,7 @@ test("Администраторы, запись с телефона, повто
       await checkDateDrag(page);
       await page.locator(".slots span").first().click();
       await check(page, "calendar");
+      await checkMonthPicker(page);
     }
     const selected = await p.locator("input[name=slot]:checked").inputValue();
     await p.getByText("Записаться →").click();

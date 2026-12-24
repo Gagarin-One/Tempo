@@ -59,7 +59,7 @@ dialog::backdrop {
 }
 
 #book[aria-busy="true"] .slots,
-#book button:disabled {
+#book button.primary:disabled {
   opacity: 0.55;
   cursor: progress;
 }

@@ -1,0 +1,72 @@
+.date-heading {
+  flex-wrap: wrap;
+}
+.date-heading .arrows {
+  margin-left: auto;
+}
+.arrows [data-calendar] {
+  color: var(--gold);
+}
+dialog.month-picker {
+  padding: clamp(14px, 4vw, 25px);
+  background: linear-gradient(145deg, #392d25, #1e1918 85%);
+  box-shadow: 0 20px 70px #0008;
+}
+.month-picker button {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  min-width: 0;
+  border-radius: 12px;
+}
+.month-picker .between button {
+  width: 40px;
+  background: var(--tint);
+  font-size: 21px;
+}
+.month-nav {
+  margin: 16px 0;
+}
+.month-nav strong {
+  text-transform: capitalize;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.month-grid button:enabled {
+  color: var(--gold);
+  background: #f4d0a514;
+  font-weight: 700;
+}
+.month-picker button:disabled {
+  color: var(--mute);
+  opacity: 0.48;
+  cursor: default;
+}
+.month-picker button:enabled:hover,
+.month-grid button[aria-current]:enabled {
+  background: var(--gold);
+  color: #281c13;
+}
+.weekdays {
+  text-align: center;
+  font-size: 12px;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.month-picker small {
+  margin-top: 16px;
+}
+@media (max-width: 390px) {
+  .month-grid {
+    gap: 2px;
+  }
+  .month-picker button {
+    min-height: 36px;
+  }
+  .month-nav {
+    gap: 4px;
+  }
+}

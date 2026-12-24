@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
-{% block scripts %}<script type="module" src="{% static 'js/booking.js' %}"></script>{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/month-picker.css' %}">{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/month-picker.js' %}"></script><script type="module" src="{% static 'js/booking.js' %}"></script>{% endblock %}
 {% block title %}Запись · {{ cal.title }}{% endblock %}
 {% block main %}
   <div class="eyebrow"><i></i> Онлайн-запись</div>
@@ -12,12 +13,18 @@
     <form method="post" class="grid" id="book" data-viewer="{{ user.pk|default_if_none:'guest' }}">
       {% csrf_token %}
       <section class="panel">
-        <div class="between">
+        <div class="between date-heading">
           <h2>Выберите дату</h2>
           <div class="arrows">
+            <button type="button" data-calendar aria-label="Открыть календарь" aria-haspopup="dialog" title="Открыть календарь">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h1m5 0h1"/>
+              </svg>
+            </button>
             <button type="button" aria-label="Раньше">←</button><button type="button" aria-label="Позже">→</button>
           </div>
         </div>
+        {% include "month-picker.html" %}
         <div class="dates">
           {% for date, daily_slots in days %}
             <a href="?day={{ date|date:'Y-m-d' }}" aria-label="{{ date|date:'l, j E Y' }}" {% if day == date %}aria-current="date"{% endif %}>
