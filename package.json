@@ -1,0 +1,11 @@
+{
+  "name": "tempo-ui-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test tests --workers=1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "prettier": "3.8.1"
+  }
+}

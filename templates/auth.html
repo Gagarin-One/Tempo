@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{% if register %}Регистрация{% else %}Вход{% endif %}{% endblock %}
+{% block main %}
+  <section class="auth panel">
+    <div class="eyebrow"><i></i> {% if register %}Шаг 1 из 2{% else %}Личный кабинет{% endif %}</div>
+    <h1>{% if register %}Ваши данные{% else %}Вход по телефону{% endif %}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% include "fields.html" %}
+      <button class="primary wide">{% if register %}Настроить расписание{% else %}Войти{% endif %} →</button></form>
+    {% if register %}<p>Уже есть аккаунт? <a href="/login/">Войти</a></p>{% else %}<p>Для первой записи перейдите по ссылке специалиста.</p>{% endif %}
+  </section>
+{% endblock %}

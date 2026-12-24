@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Запись · {{ cal.title }}{% endblock %}
+{% block main %}
+  <div class="eyebrow"><i></i> Онлайн-запись</div>
+  <h1>{{ cal.title }}</h1>
+  <p class="subtitle">{% if cal.business %}{{ cal.owner.get_full_name }} · {% endif %}{% include "format.html" %} · Москва</p>
+  {% if user == cal.owner %}<div class="notice">Это ваш календарь. Для проверки от лица клиента откройте ссылку в приватном окне.</div>{% endif %}
+  {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
+  {% if day %}
+    <form method="post" class="grid" id="book">
+      {% csrf_token %}
+      <section class="panel">
+        <div class="between">
+          <h2>Выберите дату</h2>
+          <div class="arrows">
+            <button type="button" aria-label="Раньше">←</button><button type="button" aria-label="Позже">→</button>
+          </div>
+        </div>
+        <div class="dates">
+          {% for date, daily_slots in days %}
+            <a href="?day={{ date|date:'Y-m-d' }}" {% if day == date %}aria-current="date"{% endif %}>
+              {{ date|date:"D" }}<b>{{ date|date:"j" }}</b>{{ date|date:"M" }}
+            </a>
+          {% endfor %}
+        </div>
+        <h2>{{ day|date:"l, j E" }}</h2>
+        <div class="slots">
+          {% for time, free in slots %}
+            {% with value=time|date:"Y-m-d\TH:i" %}
+              <label>
+                <input required type="radio" name="slot" value="{{ value }}" {% if value == selected %}checked{% endif %}>
+                <span>
+                  {{ time|date:"H:i" }}
+                  {% if cal.capacity > 1 %}<small>Свободно {{ free }}/{{ cal.capacity }}</small>{% endif %}
+                </span>
+              </label>
+            {% endwith %}
+          {% endfor %}
+        </div>
+        <small>Показаны только свободные часы на ближайшие 6 недель.</small>
+      </section>
+      <section class="panel aside">
+        <h2>Ваша запись</h2>
+        <div class="summary"><small>{{ day|date:"j E" }} · 60 минут</small><strong id="chosen">Выберите время</strong></div>
+        {% if form %}{% include "fields.html" %}{% else %}<p>{{ user.get_full_name }}<small>{{ user.username }}</small></p>{% endif %}
+        <button class="primary wide">Записаться →</button>
+      </section>
+    </form>
+{% else %}<section class="panel empty">На ближайшие 6 недель свободных мест нет.</section>{% endif %}
+{% endblock %}

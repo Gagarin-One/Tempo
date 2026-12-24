@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Расписание{% endblock %}
+{% block main %}
+  <div class="eyebrow"><i></i> {% if cal.hours %}Мой календарь{% else %}Шаг 2 из 2{% endif %}</div>
+  <h1>Расписание</h1>
+  <form method="post" class="grid" id="schedule">
+    {% csrf_token %}
+    {% if form.errors %}<div class="wide errors" role="alert">{{ form.non_field_errors }}{{ form.days.errors }}{{ form.capacity.errors }}{{ form.business.errors }}{{ form.mode.errors }}</div>{% endif %}
+    <section class="panel">
+      <div class="between">
+        <h2>Рабочие дни</h2>
+        <small>Время по Москве</small>
+      </div>
+      {% for d in days %}
+        <div class="dayrow"><label><input type="checkbox"
+                                          name="days"
+                                          value="{{ d.i }}"
+                                          {% if d.enabled %}checked{% endif %}><span>{{ d.name }}</span></label>
+          <div>
+            <input aria-label="{{ d.name }} с"
+                   type="time"
+                   name="from{{ d.i }}"
+                   value="{{ d.begin }}">
+            —
+            <input aria-label="{{ d.name }} до"
+                   type="time"
+                   name="to{{ d.i }}"
+                   value="{{ d.end }}">
+          </div>
+        </div>
+      {% endfor %}<small>Записи по 60 минут подряд. Неполный час в конце дня не учитывается.</small></section>
+    <section class="panel aside">
+      <label>Название бизнеса{{ form.business }}</label>
+      <h2>Формат записи</h2>
+      <div class="switch">{% for radio in form.mode %}<label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+      <label id="limit">Участников на один час{{ form.capacity }}</label>
+      <div class="summary"><small>Итого</small><strong id="weekly"></strong></div>
+      <button class="primary wide">{% if cal.hours %}Сохранить изменения{% else %}Получить ссылку{% endif %} →</button>
+      {% if cal.hours %}<a class="back" href="/studio/">Отменить изменения</a>{% endif %}
+    </section>
+  </form>
+{% endblock %}

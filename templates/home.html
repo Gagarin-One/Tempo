@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block main %}
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><i></i> Онлайн-запись</div>
+      <h1>
+        Ваше время.
+        <br>
+        <em>Их выбор.</em>
+      </h1>
+      <p>Настройте рабочие часы и отправьте ссылку клиентам. Они сами выберут свободное время.</p>
+      <div class="actions"><a href="/register/" class="primary">Создать календарь <span>↗</span></a><a href="/login/" class="secondary">Мои записи</a></div>
+    </div>
+    <div class="face" aria-hidden="true">
+      <div class="dial"><span>12</span><span>3</span><span>6</span><span>9</span><b></b><u></u></div>
+      <div class="float panel"><i></i> <strong>60 минут</strong> <span>на встречу</span></div>
+    </div>
+  </section>
+{% endblock %}

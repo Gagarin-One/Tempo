@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Мой календарь{% endblock %}
+{% block main %}
+  <div class="eyebrow"><i></i> Мой календарь</div>
+  <h1>{{ cal.title }}</h1>
+  <div class="grid">
+    <section class="panel">
+      <div class="between">
+        <h2>Ближайшие записи</h2>
+        <strong class="badge">{{ items|length }}</strong>
+      </div>
+      {% for b in items %}{% ifchanged b.start.date %}<h3>{{ b.start|date:"l, j E" }}</h3>{% endifchanged %}
+      <div class="item">
+        <strong>{{ b.start|date:"H:i" }}</strong>
+        <div>{{ b.client.get_full_name }}<small><a href="tel:{{ b.client.username }}">{{ b.client.username }}</a></small></div>
+      </div>
+    {% empty %}<div class="empty"><h2>Пока нет записей</h2><p>Отправьте клиентам ссылку на календарь. Здесь появятся их имена и телефоны.</p></div>{% endfor %}
+  </section>
+  <div class="stack">
+    <section class="panel accent">
+      <h2>Ссылка для клиентов</h2>
+      <input readonly id="url" aria-label="Ссылка для клиентов" value="{{ url }}">
+      <div class="actions">
+        <button type="button"
+                class="primary"
+                id="copy"
+                aria-live="polite">Скопировать</button><a href="{{ url }}">Посмотреть ↗</a>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="between">
+        <h2>Расписание</h2>
+        <a href="/schedule/">Изменить</a>
+      </div>
+      <p>{% include "format.html" %}</p>
+      {% for d in days %}{% if d.enabled %}<div class="between hours"><span>{{ d.name }}</span><strong>{{ d.begin }} – {{ d.end }}</strong></div>{% endif %}{% endfor %}</section></div></div>
+{% endblock %}

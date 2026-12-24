@@ -1,0 +1,46 @@
+name: tempo
+x-app: &app
+  image: tempo-local
+  build: .
+  environment:
+    SECRET_KEY: ${SECRET_KEY:-local-demo-only-not-for-real-data}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tempo-local}
+    DEMO_OTP: "0000"
+    WEBHOOK_URL: ${WEBHOOK_URL:-http://receiver:8080/events}
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: tempo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tempo-local}
+    volumes: [data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tempo"]
+      interval: 2s
+      retries: 30
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    command: python manage.py migrate --noinput
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+  web:
+    <<: *app
+    ports: ["127.0.0.1:${TEMPO_PORT:-8086}:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/health/')"]
+      interval: 5s
+      retries: 10
+  delivery:
+    <<: *app
+    command: python manage.py deliver
+  receiver:
+    image: wiremock/wiremock:3.13.1
+    volumes: ["./mock:/home/wiremock/mappings:ro"]
+    restart: unless-stopped
+volumes:
+  data:
