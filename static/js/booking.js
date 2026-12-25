@@ -19,6 +19,17 @@ function initBooking(scrollPosition) {
   );
   function update() {
     const value = $("#book").elements.slot.value;
+    const login = document.getElementById("calendar-login");
+    if (login) {
+      const url = new URL(login.href);
+      url.searchParams.set(
+        "day",
+        new URL(current.href).searchParams.get("day"),
+      );
+      if (value) url.searchParams.set("slot", value);
+      else url.searchParams.delete("slot");
+      login.href = url.href;
+    }
     if (value)
       $("#chosen").textContent =
         value.slice(-5) +

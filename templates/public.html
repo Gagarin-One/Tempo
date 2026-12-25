@@ -27,8 +27,8 @@
         {% include "month-picker.html" %}
         <div class="dates">
           {% for date, daily_slots in days %}
-            <a href="?day={{ date|date:'Y-m-d' }}" aria-label="{{ date|date:'l, j E Y' }}" {% if day == date %}aria-current="date"{% endif %}>
-              {{ date|date:"D" }}<b>{{ date|date:"j" }}</b>{{ date|date:"M" }}
+            <a href="?day={{ date|date:'Y-m-d' }}" data-full-date="{{ date|date:'l, j E Y' }}" {% if day == date %}aria-current="date"{% endif %}>
+              {{ date|date:"D" }} <b>{{ date|date:"j" }}</b> {{ date|date:"M" }}
             </a>
           {% endfor %}
         </div>
@@ -51,8 +51,8 @@
       <section class="panel aside">
         <h2>Ваша запись</h2>
         <div class="summary"><small>{{ day|date:"j E" }} · 60 минут</small><strong id="chosen" aria-live="polite">Выберите время</strong></div>
-        {% if form %}{% include "fields.html" %}{% else %}<p>{{ user.get_full_name }}<small>{{ user.username }}</small></p>{% endif %}
-        <button class="primary wide">Записаться →</button>
+        {% if form %}<small>Уже записывались? По номеру телефона подставим имя из профиля.</small>{% include "fields.html" %}{% else %}<p>{{ user.get_full_name }}<small>{{ user.username }}</small></p>{% endif %}
+        {% if user == cal.owner %}<button class="primary wide" disabled>Предпросмотр</button>{% else %}<button class="primary wide">Записаться →</button>{% endif %}
       </section>
     </form>
 {% else %}<section class="panel empty">На ближайшие 6 недель нет доступного времени. {% if user.is_authenticated %}<a href="{% url 'mine' %}">Мои визиты</a>{% endif %}</section>{% endif %}

@@ -8,6 +8,7 @@ urlpatterns = [
     path("", accounts.home, name="home"),
     path("health/", health),
     path("register/", accounts.register, name="register"),
+    path("c/<uuid:key>/login/", accounts.signin, name="calendar_login"),
     path("login/", accounts.signin, name="login"),
     path("logout/", accounts.signout, name="logout"),
     path("studio/", studio.studio, name="studio"),

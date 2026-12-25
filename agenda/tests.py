@@ -291,3 +291,22 @@ class BookingTests(TestCase):
         self.assertContains(self.client.get(self.path), "нет доступного времени")
         cancel(self.person, bookings[-1].key)
         self.assertEqual(list(available(cal)), [(slots[-1].date(), [(slots[-1], 1)])])
+
+    def test_return_to_calendar_after_login(self):
+        slot = self.slot.strftime("%Y-%m-%dT%H:%M")
+        url = reverse(
+            "calendar_login",
+            args=[self.cal.key],
+            query={"day": slot[:10], "slot": slot, "next": "https://example.org/"},
+        )
+        credentials = {"phone": self.person.username, "code": "0000"}
+        response = self.client.post(url, credentials, follow=True)
+        self.assertEqual(response.wsgi_request.path, self.path)
+        self.assertEqual(response.context["selected"], slot)
+        self.assertFalse(Booking.objects.exists())
+        self.client.logout()
+        reserve(self.cal.key, self.people[1], self.slot)
+        response = self.client.post(url, credentials, follow=True)
+        self.assertEqual(response.context["selected"], "")
+        self.assertContains(response, "Выбранное время уже недоступно")
+        self.assertEqual(Booking.objects.count(), 1)

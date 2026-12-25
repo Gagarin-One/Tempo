@@ -1,6 +1,6 @@
 const selector = 'input[type="tel"][name="phone"]';
 
-function format(input) {
+function format(input, finalize = false) {
   const raw = input.value.trim();
   input.setCustomValidity("");
   if (!raw) {
@@ -13,8 +13,17 @@ function format(input) {
   }
   if (raw.startsWith("+") && !raw.startsWith("+7")) return;
   const digits = raw.replace(/\D/g, "");
-  const prefix =
-    raw.startsWith("+7") || (digits.length !== 10 && /^[78]/.test(digits));
+  // A leading 8 or 7 can also belong to a ten-digit area code.
+  const ambiguous = !raw.startsWith("+") && /^[78]/.test(digits);
+  if (ambiguous && digits.length <= 10 && !finalize) {
+    if (digits.length < 10) input.setCustomValidity("Введите номер полностью.");
+    return;
+  }
+  if (ambiguous && digits.length < 10) {
+    input.setCustomValidity("Введите номер полностью.");
+    return;
+  }
+  const prefix = raw.startsWith("+7") || (ambiguous && digits.length === 11);
   const local = digits.slice(prefix ? 1 : 0);
   if (local.length > 10) {
     input.setCustomValidity("После +7 должно быть 10 цифр.");
@@ -36,7 +45,10 @@ function format(input) {
   input.setSelectionRange(index, index);
 }
 
-document.querySelectorAll(selector).forEach(format);
+document.querySelectorAll(selector).forEach((input) => format(input, true));
+document.addEventListener("focusout", (event) => {
+  if (event.target.matches(selector)) format(event.target, true);
+});
 document.addEventListener("input", (event) => {
   if (event.target.matches(selector) && !event.isComposing)
     format(event.target);

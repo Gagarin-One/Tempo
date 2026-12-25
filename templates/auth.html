@@ -8,6 +8,6 @@
       {% csrf_token %}
       {% include "fields.html" %}
       <button class="primary wide">{% if register %}Настроить расписание{% else %}Войти{% endif %} →</button></form>
-    {% if register %}<p>Уже есть аккаунт? <a href="/login/">Войти</a></p>{% else %}<p>Для первой записи перейдите по ссылке специалиста.</p>{% endif %}
+    {% if register %}<p>Уже есть аккаунт? <a href="/login/">Войти</a></p>{% elif calendar_url %}<p><a href="{{ calendar_url }}">Вернуться к выбору времени</a></p>{% else %}<p>Для первой записи перейдите по ссылке специалиста.</p>{% endif %}
   </section>
 {% endblock %}

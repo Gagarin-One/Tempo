@@ -40,7 +40,7 @@ function openCalendar(form) {
         cell.style.gridColumnStart = ((date.getUTCDay() + 6) % 7) + 1;
       cell.disabled = !link;
       if (link) {
-        cell.setAttribute("aria-label", link.getAttribute("aria-label"));
+        cell.setAttribute("aria-label", link.dataset.fullDate);
         cell.dataset.day = key;
         if (key === selected) cell.setAttribute("aria-current", "date");
       }

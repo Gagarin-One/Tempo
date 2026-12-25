@@ -16,6 +16,15 @@ test("Телефон: набор, вставка, редактирование �
       await field.pressSequentially(value);
       await expect(field).toHaveValue("+7 (900) 000-00-11");
     }
+    for (const number of ["8125551234", "88125551234"]) {
+      await field.fill("");
+      await field.pressSequentially(number);
+      await field.press("Tab");
+      await expect(field).toHaveValue("+7 (812) 555-12-34");
+      await field.fill(number);
+      await field.press("Tab");
+      await expect(field).toHaveValue("+7 (812) 555-12-34");
+    }
     await field.fill("8 (900) 000 00 11");
     await expect(field).toHaveValue("+7 (900) 000-00-11");
     await field.press("Backspace");

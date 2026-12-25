@@ -36,7 +36,8 @@
           <a href="{% url 'mine' %}"
              {% if request.path == '/mine/' %}aria-current="page"{% endif %}>Мои визиты</a>
           <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Выйти</button></form>
-        {% elif request.path != "/login/" %}<a href="{% url 'login' %}">Войти ↗</a>{% else %}<a href="{% url 'register' %}">Регистрация ↗</a>{% endif %}</nav></header>
+        {% elif cal and day %}<a id="calendar-login" href="{% url 'calendar_login' cal.key %}?day={{ day|date:'Y-m-d' }}">Войти ↗</a>
+        {% elif not calendar_url and request.path != "/login/" %}<a href="{% url 'login' %}">Войти ↗</a>{% else %}<a href="{% url 'register' %}">Регистрация ↗</a>{% endif %}</nav></header>
     <main>{% for message in messages %}<div role="status"
                                             class="notice {{ message.tags }}">{{ message }}</div>{% endfor %}
       {% block main %}{% endblock %}

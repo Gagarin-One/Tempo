@@ -50,13 +50,20 @@ def public(request, key):
             )
             return redirect("mine")
     days = list(available(cal, request.user if request.user.is_authenticated else None))
+    selected_slot = (post if post is not None else request.GET).get("slot", "")
     selected = request.GET.get("day")
     if post is not None:
-        selected = post.get("slot", "")[:10]
+        selected = selected_slot[:10]
     day, slots = next(
         ((d, s) for d, s in days if d.isoformat() == selected),
         days[0] if days else (None, []),
     )
+    if selected_slot and not any(
+        t.strftime("%Y-%m-%dT%H:%M") == selected_slot for t, _ in slots
+    ):
+        selected_slot = ""
+        if post is None and day:
+            error = "Выбранное время уже недоступно. Выберите другой час."
     return render(
         request,
         "public.html",
@@ -67,7 +74,7 @@ def public(request, key):
             "slots": slots,
             "error": error,
             "form": form,
-            "selected": post.get("slot") if post else "",
+            "selected": selected_slot,
         },
     )
 
